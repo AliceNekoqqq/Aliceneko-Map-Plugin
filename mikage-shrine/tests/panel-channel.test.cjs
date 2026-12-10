@@ -66,8 +66,8 @@ test('an update requiring a newer card keeps the pinned panel', async () => {
   assert.deepEqual(started, [current]);
 });
 
-test('the CDN mirror can deliver the update when the GitHub origin times out', async () => {
+test('the CDN mirror can deliver the update when the GitHub origin is unavailable', async () => {
   const { requests, started } = await load({ failRaw: true });
-  assert.deepEqual(requests.map(url => url.hostname), ['raw.githubusercontent.com', 'cdn.jsdelivr.net', 'cdn.jsdelivr.net']);
+  assert.deepEqual(requests.map(url => url.hostname), ['raw.githubusercontent.com', 'testingcf.jsdelivr.net', 'testingcf.jsdelivr.net']);
   assert.deepEqual(started, [next]);
 });
