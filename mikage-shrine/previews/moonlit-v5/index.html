@@ -3231,7 +3231,7 @@ window.addEventListener('DOMContentLoaded',()=>{window.addEventListener('mikage:
   };
   window.MikageIcon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || paths.flower) + '</svg>';
 })();
-</script><script>window.ShrineUIBridge=parent.MikageShrinePanels.bridge;window.ShrineGameConfig=parent.MikageShrinePanels.config;window.ShrineCharacterArt=parent.MikageCharacterArt;</script><script>/* Decoration sprites read the same per-message snapshot as prose context. */
+</script><script>/* Standalone preview deliberately uses its in-memory bridge and original local art catalogue, never the parent chat. */window.ShrineCharacterArt=window.MikageCharacterArt;</script><script>/* Decoration sprites read the same per-message snapshot as prose context. */
 (()=>{
  function render(doc,state){
   const container=doc.querySelector('#life-scene-objects');if(!container)return;container.replaceChildren();
