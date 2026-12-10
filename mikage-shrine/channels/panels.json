@@ -1,6 +1,6 @@
 {
-  "version": "1.49.79",
+  "version": "1.49.81",
   "minCardVersion": "1.49.78",
-  "commit": "3a6aea50cd758ab58997caef25f7f24698ea1709",
-  "sha256": "2dbfb45de982fead59f10e4cbb79e656187c1daecd758352c5a8d33697d5c42b"
+  "commit": "8612019eae48066acb2c6e553990ff94d3a9e375",
+  "sha256": "69b824c330ff9ffaf41e76b5da043f9a5e8f1206abcc0a89bfe71821ec93ce9c"
 }
