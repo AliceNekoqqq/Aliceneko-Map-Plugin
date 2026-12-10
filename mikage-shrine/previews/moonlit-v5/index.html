@@ -3883,6 +3883,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
       }
     };
     dialog.showModal();
+    window.MikageMoonlitMotion?.event('checkout');
   }
   function renderWardrobe() {
     const options = $('#wardrobe-options');
@@ -4086,6 +4087,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
     renderWardrobeDirections(art, wardrobeActor, preview);
     renderCharacterMinis();
     window.MikageWardrobeDesk?.render({actor:wardrobeActor,outfit:preview,art});
+    window.MikageMoonlitMotion?.event('look',{actor:wardrobeActor,outfit:preview});
     window.MikagePanelPresentation?.wardrobe({actor:wardrobeActor,outfit:preview,portraitUrl:wardrobePortrait(art,wardrobeActor,preview)});
   }
   function renderOutfitMemory(actor,outfit,owned){
@@ -4349,7 +4351,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
   function flipCard(card, flipped, focus=true) {
     if(window.MikagePanelPresentation){
       emaFlippedIds.clear();if(flipped&&card.dataset.emaId)emaFlippedIds.add(card.dataset.emaId);
-      window.MikagePanelPresentation.selectEma(card,flipped,focus);return;
+      window.MikagePanelPresentation.selectEma(card,flipped,focus);if(focus)window.MikageMoonlitMotion?.event('ema',{card,flipped});return;
     }
     if(card.dataset.emaId){if(flipped)emaFlippedIds.add(card.dataset.emaId);else emaFlippedIds.delete(card.dataset.emaId);}
     if(focus)window.MikageEmaDesk?.flip(card,flipped);
@@ -4439,6 +4441,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
     const region = REGIONS.find(item => item.id === id);
     if (!region) return;
     selectedRegionId = id;
+    window.MikageMoonlitMotion?.event('region',{id});
     if(window.MikageMapDesk) window.MikageMapDesk.selected(id,region.name);
     $$('#map-dialog [data-region-id]').forEach(button => button.setAttribute('aria-pressed', button.dataset.regionId === id ? 'true' : 'false'));
     $$('.map-district').forEach(shape=>{shape.dataset.selected=String(shape.dataset.district===id);});
@@ -4539,6 +4542,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
       return showToast('界面桥接尚未连接。');
     }
     const robeAction=['setOutfit','nameOutfit','buyOutfit','enterShop'].includes(type);
+    window.MikageMoonlitMotion?.event('action',{type,state:'pending',payload});
     if(robeAction)window.MikageWardrobeDesk?.operation('pending',type==='setOutfit'?'正在更换衣装…':type==='buyOutfit'?'正在结算衣装…':type==='enterShop'?'正在记录到访…':'正在保存纪念名…');
     const emaAction=['acceptEma','dismissEma','pauseEma','resumeEma','refresh'].includes(type);
     const emaKey=type==='refresh'?'$refresh':String(payload?.id||'');
@@ -4567,10 +4571,12 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
       showToast(success);
       emaSucceeded=true;
       if(robeAction)window.MikageWardrobeDesk?.operation('success',success);
+      window.MikageMoonlitMotion?.event('action',{type,state:'success',payload});
       return true;
     } catch (error) {
       emaFailure=error?.message||'操作未提交，请重试。';
       if(robeAction)window.MikageWardrobeDesk?.operation('error',emaFailure);
+      window.MikageMoonlitMotion?.event('action',{type,state:'error',payload});
       if (type === 'setOutfit') outfitApplyPending = null;
       if (control) control.disabled = false;
       showToast(error && error.message ? error.message : '操作没有提交，请稍后再试。');
@@ -4689,6 +4695,7 @@ function panelArchiveView(snapshot, expectedScope, taskId = '') {
     if (name === 'life' && !target) window.ShrineLifeUI?.render();
     dialog.focus({ preventScroll: true });
     document.body.classList.add('dialog-open');
+    window.MikageMoonlitMotion?.event('page',{name});
     window.scrollTo(0, 0);
     if (!['wardrobe','settings'].includes(name) && bridge && typeof bridge.act === 'function') {
       const action = name === 'board' ? 'openBoard' : name === 'life' ? 'openLife' : 'openMap';
@@ -5109,5 +5116,50 @@ html[data-mikage-moonlit] #moonforest-checkout #moonforest-cancel{background:tra
 html[data-mikage-moonlit] #moonforest-checkout .moonforest-checkout-host p,html[data-mikage-moonlit] body.dialog-open[data-view] .journal-volume #moonforest-greeting{background:#e8cfae!important;color:#603945!important;border-color:#b99065!important;color-scheme:light}
 html[data-mikage-moonlit] body.dialog-open[data-view] .journal-volume #moonforest-greeting::before,html[data-mikage-moonlit] #moonforest-checkout .moonforest-checkout-host p::before{background:#e8cfae!important}
 html[data-mikage-moonlit] body.dialog-open[data-view] .journal-volume #moonforest-greeting-line{color:#603945!important}
-</style></body>
+</style><style id="mikage-moonlit-motion-v52">
+html[data-mikage-moonlit] #wardrobe-dialog:not([data-moonforest]) .wardrobe-portrait-wrap::before,html[data-mikage-moonlit] #wardrobe-dialog:not([data-moonforest]) .wardrobe-portrait-wrap::after{animation:none!important;content:none!important}
+html[data-mikage-moonlit] .wardrobe-portrait-wrap{position:relative!important;isolation:isolate;overflow:hidden!important}
+.moonlit-motion-screen{position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden;isolation:isolate}
+.moonlit-motion-screen[hidden],.moonlit-motion-seal[hidden]{display:none!important}
+.moonlit-motion-door{position:absolute;top:0;bottom:0;width:51%;border:2px solid #d6ad75;box-sizing:border-box;box-shadow:inset 0 0 0 3px #4e2e39,inset 0 0 0 5px #a67a58,0 0 12px #160c17b0;background:radial-gradient(circle at 50% 50%,#d1a26d26 0 24%,#d1a26d90 24.5% 25%,transparent 25.5%),repeating-linear-gradient(0deg,transparent 0 37px,#b18a6040 38px 39px),repeating-linear-gradient(90deg,transparent 0 27px,#d2ab7440 28px 29px),linear-gradient(130deg,#92505a,#49303d 72%);display:grid;place-items:center}
+.moonlit-motion-door::after{content:"";position:absolute;inset:9px;border:1px solid #d3a66a85;pointer-events:none}
+.moonlit-motion-door::before{content:"✦";font-size:clamp(20px,5vw,36px);color:#e8c38b;text-shadow:0 0 9px #e6b56a90}
+.moonlit-motion-door.left{left:0;transform:translateX(-100%)}.moonlit-motion-door.right{right:0;transform:translateX(100%)}
+.moonlit-motion-seal{position:absolute;z-index:95;left:50%;top:48%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;color:#fce0a7;background:#8c3d4c;border:3px double #f1c982;outline:1px solid #a34a55;padding:10px 16px;font:700 clamp(14px,3vw,20px)/1.3 "Mikage Serif",serif;letter-spacing:.18em;box-shadow:0 3px 20px #120b15b0}
+.moonlit-motion-petal{position:fixed;pointer-events:none;z-index:2147482000;width:8px;height:12px;border-radius:75% 15% 65% 30%;background:linear-gradient(140deg,#f9dfb1,#c68280);box-shadow:0 0 4px #f6cf8b80}
+.moonlit-motion-receipt{position:fixed;z-index:2147482001;bottom:clamp(20px,7vh,65px);left:50%;transform:translateX(-50%);pointer-events:none;max-width:85vw;text-align:center;padding:11px 18px;border:3px double #e3b477;background:linear-gradient(130deg,#733d4d,#362330);color:#ffe3b2;font:600 14px/1.5 system-ui;box-shadow:0 8px 24px #150d18bb}
+@media(prefers-reduced-motion:reduce){.moonlit-motion-screen,.moonlit-motion-petal,.moonlit-motion-seal,.moonlit-motion-receipt{display:none!important}}
+</style><script>
+(()=>{'use strict';
+const d=document,w=window,by=id=>d.getElementById(id),robe=by('wardrobe-dialog'),wrap=robe?.querySelector('.wardrobe-portrait-wrap'),portrait=wrap?.querySelector('.wardrobe-portrait'),checkout=by('moonforest-checkout'),sheet=by('panel-ema-sheet'),map=by('map-dialog'),media=w.matchMedia('(prefers-reduced-motion: reduce)');
+if(!wrap||!portrait||!checkout||!sheet||!map||!d.documentElement.hasAttribute('data-mikage-moonlit'))return;
+const screen=d.createElement('div'),left=d.createElement('i'),right=d.createElement('i'),seal=d.createElement('b');
+screen.className='moonlit-motion-screen';screen.hidden=true;screen.setAttribute('aria-hidden','true');left.className='moonlit-motion-door left';right.className='moonlit-motion-door right';seal.className='moonlit-motion-seal';seal.hidden=true;screen.append(left,right,seal);wrap.append(screen);
+let active=null,serial=0,old=null,lastLook='',lastRegion='',disposed=false,receipt=null;
+const fx=new Set(),bits=new Set(),timers=new Set(),stops=[],counts={change:0,success:0,error:0,checkout:0,receipt:0,ema:0,map:0,page:0,greeting:0};
+const later=(fn,ms)=>{const t=w.setTimeout(()=>{timers.delete(t);fn();},ms);timers.add(t);return t;};
+const on=(el,n,fn,opt)=>{el.addEventListener(n,fn,opt);stops.push(()=>el.removeEventListener(n,fn,opt));};
+function anim(el,frames,ms,options={}){if(disposed||media.matches||!el?.animate)return null;const a=el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.74,.24,1)',...options});fx.add(a);a.onfinish=a.oncancel=()=>fx.delete(a);return a;}
+function burst(el,n=8){if(!el||media.matches||disposed)return;const b=el.getBoundingClientRect();for(let i=0;i<n&&bits.size<36;i++){const p=d.createElement('i');p.className='moonlit-motion-petal';p.setAttribute('aria-hidden','true');p.style.left=b.left+b.width*.5+'px';p.style.top=b.top+b.height*.45+'px';d.body.append(p);bits.add(p);const a=anim(p,[{opacity:0,transform:'translate(0,0) rotate(0deg)'},{opacity:1,offset:.18},{opacity:0,transform:'translate('+((i-(n-1)/2)*22)+'px,'+(-28+Math.abs(i-(n-1)/2)*17)+'px) rotate('+(90+i*36)+'deg)'}],850+i*24);const done=()=>{fx.delete(a);bits.delete(p);p.remove();};if(a)a.onfinish=a.oncancel=done;else done();}}
+function clearScreen(){serial++;active=null;screen.hidden=true;seal.hidden=true;screen.querySelector('.moonlit-old-portrait')?.remove();left.getAnimations().forEach(a=>a.cancel());right.getAnimations().forEach(a=>a.cancel());seal.getAnimations().forEach(a=>a.cancel());left.style.transform='translateX(-100%)';right.style.transform='translateX(100%)';old=null;}
+function capture(){if(robe.hidden||robe.hasAttribute('data-moonforest')||media.matches||active)return;const copy=portrait.cloneNode(true);copy.classList.add('moonlit-old-portrait');copy.removeAttribute('id');copy.removeAttribute('aria-label');copy.setAttribute('aria-hidden','true');copy.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important;z-index:-1!important;pointer-events:none!important;';old=copy;}
+function beginChange(){if(media.matches||robe.hidden||robe.hasAttribute('data-moonforest')){old=null;return;}if(active)return;const id=++serial;active={id,at:performance.now(),finished:false};counts.change++;screen.hidden=false;seal.hidden=true;if(old){screen.prepend(old);old=null;}const bounds=wrap.getBoundingClientRect();if(bounds.bottom<0||bounds.top>w.innerHeight)wrap.scrollIntoView({block:'nearest',behavior:'auto'});anim(left,[{transform:'translateX(-100%)'},{transform:'translateX(0)'}],300,{fill:'forwards'});anim(right,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],300,{fill:'forwards'});later(()=>{if(active?.id!==id)return;screen.querySelector('.moonlit-old-portrait')?.remove();left.style.transform=right.style.transform='translateX(0)';},310);}
+function finishChange(ok){if(!active||active.finished)return;active.finished=true;const id=active.id;later(()=>{if(active?.id!==id||robe.hidden||robe.hasAttribute('data-moonforest'))return;screen.querySelector('.moonlit-old-portrait')?.remove();if(ok){counts.success++;seal.textContent='衣 装 已 更';seal.hidden=false;anim(seal,[{opacity:0,transform:'translate(-50%,-50%) scale(1.7) rotate(-8deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(.94)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],240);burst(wrap,9);}else{counts.error++;seal.hidden=true;}later(()=>{if(active?.id!==id)return;left.getAnimations().forEach(a=>a.cancel());right.getAnimations().forEach(a=>a.cancel());anim(left,[{transform:'translateX(0)'},{transform:'translateX(-100%)'}],380,{fill:'forwards'});anim(right,[{transform:'translateX(0)'},{transform:'translateX(100%)'}],380,{fill:'forwards'});if(ok)anim(seal,[{opacity:1},{opacity:0}],330,{fill:'forwards'});later(()=>{if(active?.id===id)clearScreen();},400);},ok?260:0);},Math.max(0,360-(performance.now()-active.at)));}
+function showReceipt(wear){if(robe.hidden||media.matches)return;receipt?.remove();const el=d.createElement('div');el.className='moonlit-motion-receipt';el.setAttribute('aria-hidden','true');el.textContent=wear?'衣样已收录 · 新衣已换上':'衣样已收录 · 和裁舍凭签';d.body.append(el);receipt=el;counts.receipt++;anim(el,[{opacity:0,transform:'translate(-50%,18px) scale(.92)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.23},{opacity:1,offset:.76},{opacity:0,transform:'translate(-50%,-8px)'}],1700);burst(by('moonforest-stage')?.hidden?wrap:by('moonforest-stage'),10);later(()=>{el.remove();if(receipt===el)receipt=null;},1750);}
+function event(kind,arg={}){try{if(disposed||media.matches)return;
+if(kind==='action'){if(arg.type==='setOutfit'){if(arg.state==='pending')beginChange();else finishChange(arg.state==='success');}if(arg.type==='buyOutfit'&&arg.state==='success')showReceipt(!!arg.payload?.wear);}
+else if(kind==='look'){const key=arg.actor+':'+arg.outfit;if(lastLook&&key!==lastLook&&!active&&!robe.hidden){anim(portrait,[{opacity:.42,filter:'brightness(1.22)'},{opacity:1,filter:'brightness(1)'}],350);}lastLook=key;}
+else if(kind==='checkout'){counts.checkout++;anim(checkout,[{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1)'}],340);anim(by('moonforest-chibi'),[{transform:'translateY(12px) scale(.95)',opacity:.5},{transform:'translateY(-4px) scale(1.03)',opacity:1,offset:.65},{transform:'translateY(0) scale(1)'}],490);}
+else if(kind==='ema'){counts.ema++;if(arg.flipped){anim(arg.card,[{transform:'rotate(0)'},{transform:'rotate(-3deg)',offset:.28},{transform:'rotate(2deg)',offset:.62},{transform:'rotate(0)'}],650);anim(sheet,[{opacity:.25,transform:'translateY(-12px) scaleY(.88)',transformOrigin:'top'},{opacity:1,transform:'translateY(0) scaleY(1)'}],420);burst(arg.card,5);}}
+else if(kind==='region'){if(lastRegion===arg.id)return;lastRegion=arg.id;if(map.hidden)return;counts.map++;w.requestAnimationFrame(()=>{if(disposed||map.hidden)return;const mark=[...map.querySelectorAll('.district-button')].find(x=>x.dataset.regionId===arg.id)?.querySelector('.district-label');anim(mark,[{filter:'brightness(1)'},{filter:'brightness(1.65)',offset:.35},{filter:'brightness(1)'}],620);const card=by('place-card');anim(card,[{opacity:.5,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],400);if(mark)burst(mark,5);});}
+else if(kind==='page'){counts.page++;const page=by(arg.name+'-dialog');anim(page,[{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],260);}
+}catch(e){console.warn('[Moonlit V5.2 motion]',e?.message||e);}}
+on(robe,'click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.matches('[data-outfit-id]:not(.is-locked):not(.is-worn)')&&!robe.hasAttribute('data-moonforest'))capture();if(b.id==='moonforest-greeting'){counts.greeting++;anim(by('moonforest-soyo'),[{transform:'translateY(0)'},{transform:'translateY(-8px)',offset:.35},{transform:'translateY(0)'}],450);burst(b,5);}},true);
+const obs=new MutationObserver(()=>{if(robe.hidden||robe.hasAttribute('data-moonforest'))clearScreen();});obs.observe(robe,{attributes:true,attributeFilter:['hidden','data-moonforest']});
+function reset(){clearScreen();for(const t of timers)w.clearTimeout(t);timers.clear();for(const a of [...fx])a.cancel();fx.clear();for(const b of bits)b.remove();bits.clear();receipt?.remove();receipt=null;}
+function dispose(){if(disposed)return;reset();disposed=true;obs.disconnect();stops.forEach(fn=>fn());screen.remove();if(w.MikageMoonlitMotion===api)delete w.MikageMoonlitMotion;}
+on(w,'pagehide',dispose,{once:true});on(media,'change',reset);on(d,'visibilitychange',()=>{if(d.hidden)reset();});
+const api={event,dispose,inspect:()=>({...counts,active:!!active,screenVisible:!screen.hidden,reduced:media.matches,particles:bits.size})};w.MikageMoonlitMotion=api;
+})();
+</script></body>
 </html>
